@@ -1,0 +1,249 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rimsha Humair — Be My Valentine? 💘</title>
+  <style>
+    :root{ --pink:#ff3b7a; --deep:#1c1c1c; --card:#fff; --shadow:0 18px 60px rgba(0,0,0,.14); }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, #ffe1ec 0%, transparent 45%),
+        radial-gradient(circle at 80% 0%, #ffeef5 0%, transparent 50%),
+        radial-gradient(circle at 50% 100%, #fff3f8 0%, #ffffff 60%);
+      color:var(--deep); overflow:hidden;
+    }
+    .floaters{ position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+    .floater{ position:absolute; font-size:18px; opacity:.35; animation: drift linear infinite; }
+    @keyframes drift{ from{ transform:translateY(110vh) translateX(0); } to{ transform:translateY(-20vh) translateX(var(--x)); } }
+
+    .card{
+      width:min(600px, 92vw);
+      background:var(--card);
+      border-radius:26px;
+      padding:28px 24px 22px;
+      box-shadow:var(--shadow);
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .glow{
+      position:absolute; inset:-120px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,59,122,.22), transparent 55%),
+        radial-gradient(circle at 80% 15%, rgba(255,59,122,.12), transparent 50%);
+      pointer-events:none;
+    }
+    .badge{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:8px 12px; border-radius:999px;
+      background:rgba(255,59,122,.10); color:var(--pink);
+      font-weight:700; font-size:13px;
+      margin-bottom:10px;
+    }
+    h1{ margin:8px 0 6px; font-size:32px; line-height:1.1; }
+    p{ margin:0 0 16px; opacity:.85; font-size:15.5px; }
+    .name{ font-weight:900; color:var(--pink); }
+
+    .letter{
+      text-align:left;
+      background: rgba(255,59,122,.06);
+      border:1px solid rgba(0,0,0,.04);
+      padding:16px 16px;
+      border-radius:18px;
+      line-height:1.55;
+      margin-top:14px;
+      font-size:15.5px;
+    }
+    .letter b{ color:var(--pink); }
+    .buttons{
+      margin-top:18px;
+      display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+      position:relative; min-height:56px;
+    }
+    button{
+      border:0; border-radius:16px;
+      padding:12px 18px; font-size:16px;
+      cursor:pointer; transition: transform .08s ease, box-shadow .12s ease;
+      user-select:none;
+    }
+    button:active{ transform:scale(.98); }
+    #yes{ background:var(--pink); color:#fff; font-weight:800; box-shadow:0 10px 25px rgba(255,59,122,.25); }
+    #no{ background:#f2f2f2; color:#222; font-weight:700; position:relative; }
+
+    .panel{
+      margin-top:18px;
+      padding:14px 14px 16px;
+      border-radius:18px;
+      background: rgba(255,59,122,.06);
+      display:none;
+    }
+    .panel h2{ margin:0 0 6px; font-size:18px; }
+    .panel .big{ font-size:18px; font-weight:800; margin-top:6px; }
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+    .chip{ font-size:12px; padding:7px 10px; border-radius:999px; background:#fff; border:1px solid rgba(0,0,0,.06); }
+    canvas#confetti{ position:fixed; inset:0; pointer-events:none; }
+    .tiny{ margin-top:12px; font-size:12px; opacity:.6; }
+  </style>
+</head>
+<body>
+  <div class="floaters" aria-hidden="true" id="floaters"></div>
+  <canvas id="confetti"></canvas>
+
+  <div class="card">
+    <div class="glow"></div>
+    <div class="badge">💌 From me to you</div>
+
+    <h1>
+      Hey <span class="name" id="herName">Rimsha Humair</span>…
+      <br/>Will you be my Valentine? 💘
+    </h1>
+
+    <p>I wanted to ask you in a special way.</p>
+
+    <div class="letter" id="letter">
+      <b>Rimsha,</b><br/><br/>
+      I love you. You’re everything to me — <b>meri zindagi</b>. I can’t live without you.
+      I wish we could spend every day, all day together.
+      I wish I could just come hug you, sit with you, and look into your eyes.
+      <br/><br/>
+      I miss you every day… all day.
+    </div>
+
+    <div class="buttons">
+      <button id="yes">Yes 💗</button>
+      <button id="no">No 🙃</button>
+    </div>
+
+    <div class="panel" id="panel">
+      <h2>YAYYYYY 😭💞</h2>
+      <div class="big" id="resultText">You just made me the happiest person.</div>
+      <div class="chips">
+        <div class="chip">🌹 flowers</div>
+        <div class="chip">🍓 dessert</div>
+        <div class="chip">🍿 movie</div>
+        <div class="chip">📸 cute pics</div>
+      </div>
+      <div class="tiny" id="planLine">Now tell me: dessert first or movie first?</div>
+    </div>
+
+    <div class="tiny">P.S. the “No” button is kind of a liar 😭</div>
+  </div>
+
+  <script>
+    // Floating hearts background
+    const floaters = document.getElementById("floaters");
+    const hearts = ["💗","💖","💘","💕","💞","💓"];
+    function makeFloater(){
+      const d = document.createElement("div");
+      d.className = "floater";
+      d.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      const left = Math.random() * 100;
+      const duration = 6 + Math.random() * 8;
+      const size = 14 + Math.random() * 18;
+      const x = (Math.random() * 120 - 60).toFixed(0) + "px";
+      d.style.left = left + "vw";
+      d.style.animationDuration = duration + "s";
+      d.style.fontSize = size + "px";
+      d.style.setProperty("--x", x);
+      floaters.appendChild(d);
+      setTimeout(() => d.remove(), duration * 1000);
+    }
+    for (let i = 0; i < 18; i++) setTimeout(makeFloater, i * 250);
+    setInterval(makeFloater, 500);
+
+    // Confetti
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let W, H;
+    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    addEventListener("resize", resize); resize();
+
+    let confetti = [];
+    function launchConfetti(){
+      confetti = [];
+      const count = 180;
+      for (let i=0;i<count;i++){
+        confetti.push({
+          x: W/2, y: H/2,
+          vx: (Math.random()*10 - 5),
+          vy: (Math.random()*10 - 8),
+          g: 0.18 + Math.random()*0.08,
+          r: 2 + Math.random()*4,
+          a: 1,
+          spin: (Math.random()*0.2 - 0.1),
+          ang: Math.random()*Math.PI*2,
+          hue: 330 + Math.random()*30
+        });
+      }
+      animateConfetti();
+    }
+    let confettiAnim = null;
+    function animateConfetti(){
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      function tick(){
+        ctx.clearRect(0,0,W,H);
+        confetti.forEach(p=>{
+          p.vy += p.g; p.x += p.vx; p.y += p.vy; p.ang += p.spin; p.a -= 0.006;
+          ctx.save();
+          ctx.globalAlpha = Math.max(p.a, 0);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.ang);
+          ctx.fillStyle = `hsl(${p.hue}, 90%, 65%)`;
+          ctx.fillRect(-p.r, -p.r, p.r*2.2, p.r*1.2);
+          ctx.restore();
+        });
+        confetti = confetti.filter(p=>p.a>0 && p.y < H+60);
+        if (confetti.length) confettiAnim = requestAnimationFrame(tick);
+        else ctx.clearRect(0,0,W,H);
+      }
+      tick();
+    }
+
+    // Button logic
+    const yesBtn = document.getElementById("yes");
+    const noBtn  = document.getElementById("no");
+    const panel  = document.getElementById("panel");
+    const resultText = document.getElementById("resultText");
+    const planLine = document.getElementById("planLine");
+
+    yesBtn.addEventListener("click", () => {
+      panel.style.display = "block";
+      resultText.textContent = "Rimsha, you just made me the happiest person 😭💞";
+      planLine.textContent = "Now tell me… dessert first or movie first?";
+      launchConfetti();
+
+      noBtn.style.display = "none";
+      yesBtn.textContent = "YES CONFIRMED ✅";
+      yesBtn.disabled = true;
+      yesBtn.style.opacity = .85;
+      yesBtn.style.cursor = "default";
+    });
+
+    // No button runs away
+    function moveNo(){
+      const rect = noBtn.getBoundingClientRect();
+      const pad = 14;
+      const maxX = innerWidth - rect.width - pad;
+      const maxY = innerHeight - rect.height - pad;
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      noBtn.style.position = "fixed";
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+      noBtn.style.zIndex = 50;
+
+      const lines = ["No 🙃","wait—","stop 😭","be fr","cmon 😔","pls 💔"];
+      noBtn.textContent = lines[Math.floor(Math.random()*lines.length)];
+    }
+    noBtn.addEventListener("mouseenter", moveNo);
+    noBtn.addEventListener("click", moveNo);
+  </script>
+</body>
+</html>
